@@ -22,11 +22,11 @@ jobs:
         include:
           - environment: dev
             account_id: "568339496407"
-            role_name: "GitHubActionsRole"
+            #role_name: "GitHubActionsRole"
 
           - environment: production
             account_id: "200845569305"
-            role_name: GitHubActionsRole
+            #role_name: GitHubActionsRole
 
 
     environment: ${{ matrix.environment }}
@@ -38,7 +38,8 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::${{ matrix.account_id }}:role/${{ matrix.role_name }}
+          #role-to-assume: arn:aws:iam::${{ matrix.account_id }}:role/${{ matrix.role_name }}
+          role-to-assume: arn:aws:iam::${{ matrix.account_id }}:role/oidc-cumulus-s3-bucket-creation-repo
           aws-region: us-east-1
           role-session-name: GitHubTerraformDeployment
 
