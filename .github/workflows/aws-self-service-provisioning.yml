@@ -24,7 +24,7 @@ on:
         description: "Form 1 - IAM Deployment Role"
         required: true
         type: string
-        default: GitHubActionsRole
+        default: oidc-cumulus-s3-bucket-creation-repo
 
       environment:
         description: "Form 5 - Environment"
