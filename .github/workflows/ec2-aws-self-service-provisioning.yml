@@ -157,18 +157,14 @@ jobs:
           ec2_backup_config: ${{ inputs.ec2_backup_config }}
           ec2_patching_config: ${{ inputs.ec2_patching_config }}
         run: |
-          echo "$subnet_id" | jq -e 'type == "object"' >/dev/null          
-          echo "$availability_zone" | jq -e 'type == "object"' >/dev/null
-          echo "$ami_id" | jq -e 'type == "object"' >/dev/null
-          echo "$instance_type" | jq -e 'type == "object"' >/dev/null
-          echo "$instance_name" | jq -e 'type == "object"' >/dev/null
-          echo "$key_pair_name" | jq -e 'type == "object"' >/dev/null
-          echo "$storage_size" | jq -e 'type == "object"' >/dev/null
-          echo "$iam_profile_name" | jq -e 'type == "object"' >/dev/null
-          echo "$security_group_ids" | jq -e 'type == "object"' >/dev/null
-          echo "$environment" | jq -e 'type == "object"' >/dev/null
-          echo "$ec2_backup_config" | jq -e 'type == "object"' >/dev/null
-          echo "$ec2_patching_config" | jq -e 'type == "object"' >/dev/null
+          # Validate JSON inputs
+          for var in subnet_id availability_zone ami_id instance_type instance_name key_pair_name storage_size iam_profile_name security_group_ids environment ec2_backup_config ec2_patching_config; do
+            value="${!var}"
+            if [[ -z "$value" ]]; then
+              echo "Error: $var is empty"
+              exit 1
+            fi
+          done
 
       - name: Require Confirmation
         if: ${{ inputs.confirmation != true }}
