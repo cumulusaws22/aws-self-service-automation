@@ -22,10 +22,10 @@ on:
         required: true
         type: choice
         options:
-          - ap-south-1
           - us-east-1
           - us-west-2
           - eu-west-1
+          - ap-south-1
 
       subnet_id:
         description: "Select - Subnet ID"
@@ -157,7 +157,7 @@ jobs:
           ec2_backup_config: ${{ inputs.ec2_backup_config }}
           ec2_patching_config: ${{ inputs.ec2_patching_config }}
         run: |
-          echo "$subnet_id" | jq -Re 'type == "object"' >/dev/null          
+          echo "$subnet_id" | jq -Re 'try (fromjson | type == "object") catch false' >/dev/null          
           echo "$availability_zone" | jq -Re 'try (fromjson | type == "object") catch false' >/dev/null
           echo "$ami_id" | jq -e 'type == "object"' >/dev/null
           echo "$instance_type" | jq -e 'type == "object"' >/dev/null
