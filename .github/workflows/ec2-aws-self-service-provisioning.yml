@@ -158,7 +158,7 @@ jobs:
           ec2_patching_config: ${{ inputs.ec2_patching_config }}
         run: |
           # Validate JSON inputs
-          for var in subnet_id availability_zone ami_id instance_type key_pair_name storage_size security_group_ids environment ec2_backup_config ec2_patching_config; do
+          for var in subnet_id ami_id instance_type key_pair_name storage_size security_group_ids environment ec2_backup_config ec2_patching_config; do
             value="${!var}"
             if [[ -z "$value" ]]; then
               echo "Error: $var is empty"
