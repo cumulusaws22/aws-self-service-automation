@@ -278,7 +278,6 @@ jobs:
           key          = "${AWS_ACCOUNT_ID}/${ENVIRONMENT}/infrastructure.tfstate"
           region       = "${STATE_REGION}"
           encrypt      = true
-          use_lockfile = true
           EOF
 
           echo "Backend configuration created"
