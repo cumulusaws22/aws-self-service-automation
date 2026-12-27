@@ -22,11 +22,11 @@ jobs:
         include:
           - environment: dev
             account_id: "568339496407"
-            role_name: ROLE_TO_ASSUME
+            role_name: GitHubActionsRole
 
           - environment: production
             account_id: "200845569305"
-            role_name: ROLE_TO_ASSUME
+            role_name: GitHubActionsRole
 
 
     environment: ${{ matrix.environment }}
