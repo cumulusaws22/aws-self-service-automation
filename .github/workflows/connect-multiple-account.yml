@@ -1,0 +1,47 @@
+
+name: Multi Account AWS Deployment
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  terraform:
+    name: Deploy ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - environment: dev
+            account_id: "568339496407"
+            role_name: ROLE_TO_ASSUME
+
+          - environment: production
+            account_id: "200845569305"
+            role_name: ROLE_TO_ASSUME
+
+
+    environment: ${{ matrix.environment }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ matrix.account_id }}:role/${{ matrix.role_name }}
+          aws-region: us-east-1
+          role-session-name: GitHubTerraformDeployment
+
+      - name: Verify AWS account
+        run: aws sts get-caller-identity
+
