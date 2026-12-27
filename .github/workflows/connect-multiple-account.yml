@@ -22,7 +22,7 @@ jobs:
         include:
           - environment: dev
             account_id: "568339496407"
-            role_name: GitHubActionsRole
+            role_name: "GitHubActionsRole"
 
           - environment: production
             account_id: "200845569305"
