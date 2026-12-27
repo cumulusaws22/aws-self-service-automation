@@ -157,8 +157,7 @@ jobs:
           ec2_backup_config: ${{ inputs.ec2_backup_config }}
           ec2_patching_config: ${{ inputs.ec2_patching_config }}
         run: |
-          printf '%s\n' "$subnet_id" | jq -Re 'try (fromjson | type == "object") catch false' >/dev/null
-          
+          echo "$subnet_id" | jq -e 'type == "object"' >/dev/null          
           echo "$availability_zone" | jq -e 'type == "object"' >/dev/null
           echo "$ami_id" | jq -e 'type == "object"' >/dev/null
           echo "$instance_type" | jq -e 'type == "object"' >/dev/null
