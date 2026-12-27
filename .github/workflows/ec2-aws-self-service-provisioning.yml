@@ -1,0 +1,274 @@
+
+name: AWS Self Service Infrastructure Provisioning
+
+on:
+  workflow_dispatch:
+    inputs:
+
+      resource_selection:
+        description: "Select Resources"
+        required: true
+        type: choice
+        options:
+          - ec2
+
+      aws_account_id:
+        description: "Select - AWS Account ID"
+        required: true
+        type: string
+
+      aws_region:
+        description: "Choose - AWS Region"
+        required: true
+        type: choice
+        options:
+          - ap-south-1
+          - us-east-1
+          - us-west-2
+          - eu-west-1
+
+      subnet_id:
+        description: "Select - Subnet ID"
+        required: true
+        type: string
+
+      availability_zone:
+        description: "Select - Availability Zone"
+        type: string
+
+      ami_id:
+        description: "Choose - Operating System AMI ID"
+        required: true
+        type: choice
+        options:
+          - Amazon Linux 2 - ami-0c02fb55956c7d316
+          - Ubuntu 20.04 LTS - ami-042e8287309f5f9a9
+          - Windows Server 2025 - ami-0b2f6494ff0b07a0e
+          - RHEL 8 - ami-0aeeebd8d2ab47354
+
+
+      instance_type:
+        description: "Select - EC2 Instance Type"
+        required: true
+        type: choice
+        options:
+          - t2.micro - 1 vCPU, 1 GiB RAM
+          - t2.small - 1 vCPU, 2 GiB RAM
+          - t3.micro - 2 vCPU, 1 GiB RAM
+          - t3.small - 2 vCPU, 2 GiB RAM
+          - t3.medium - 2 vCPU, 4 GiB RAM
+          - t3.large - 2 vCPU, 8 GiB RAM
+          - t3.xlarge - 4 vCPU, 16 GiB RAM
+          - t3.2xlarge - 8 vCPU, 32 GiB RAM
+        default: t3.micro - 2 vCPU, 1 GiB RAM
+
+      instance_name:
+        description: "Enter - EC2 Instance Name"
+        required: true
+        type: string
+
+      key_pair_name:
+        description: "Select - Key Pair Name"
+        required: true
+        type: string
+        default: ec2-key-pair-
+
+      storage_size:
+        description: "Enter - Storage Size (GB)"
+        required: true
+        type: string
+        default: "20"
+
+      iam_profile_name:
+        description: "Select - IAM Profile Name"
+        type: string
+
+      security_group_ids:
+        description: "Select - Security Group IDs (comma-separated)"
+        required: true
+        type: string
+
+      environment:
+        description: "Environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - qa
+          - prod
+
+      operation:
+        description: "Form 5 - Terraform Operation"
+        required: true
+        type: choice
+        options:
+          - plan
+          - apply
+
+      ec2_backup_config:
+        description: "EC2 Backup Configuration"
+        required: false
+        type: string
+        default: "false"
+
+      ec2_patching_config:
+        description: "EC2 Patching Configuration"
+        required: false
+        type: string
+        default: "true"
+
+      confirmation:
+        description: "Confirm that the deployment details are correct"
+        required: true
+        type: boolean
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+
+  validate:
+    name: Validate Deployment Inputs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate Account ID
+        env:
+          ACCOUNT_ID: ${{ inputs.aws_account_id }}
+        run: |
+          if [[ ! "$ACCOUNT_ID" =~ ^[0-9]{12}$ ]]; then
+            echo "Invalid AWS Account ID"
+            exit 1
+          fi
+
+      - name: Validate JSON
+        env:
+          subnet_id: ${{ inputs.subnet_id }}
+          availability_zone: ${{ inputs.availability_zone }}
+          ami_id: ${{ inputs.ami_id }}
+          instance_type: ${{ inputs.instance_type }}
+          instance_name: ${{ inputs.instance_name }}
+          key_pair_name: ${{ inputs.key_pair_name }}
+          storage_size: ${{ inputs.storage_size }}
+          iam_profile_name: ${{ inputs.iam_profile_name }}
+          security_group_ids: ${{ inputs.security_group_ids }}
+          environment: ${{ inputs.environment }}
+          ec2_backup_config: ${{ inputs.ec2_backup_config }}
+          ec2_patching_config: ${{ inputs.ec2_patching_config }}
+        run: |
+          echo "$subnet_id" | jq -e 'type == "object"' >/dev/null
+          echo "$availability_zone" | jq -e 'type == "object"' >/dev/null
+          echo "$ami_id" | jq -e 'type == "object"' >/dev/null
+          echo "$instance_type" | jq -e 'type == "object"' >/dev/null
+          echo "$instance_name" | jq -e 'type == "object"' >/dev/null
+          echo "$key_pair_name" | jq -e 'type == "object"' >/dev/null
+          echo "$storage_size" | jq -e 'type == "object"' >/dev/null
+          echo "$iam_profile_name" | jq -e 'type == "object"' >/dev/null
+          echo "$security_group_ids" | jq -e 'type == "object"' >/dev/null
+          echo "$environment" | jq -e 'type == "object"' >/dev/null
+          echo "$ec2_backup_config" | jq -e 'type == "object"' >/dev/null
+          echo "$ec2_patching_config" | jq -e 'type == "object"' >/dev/null
+
+      - name: Require Confirmation
+        if: ${{ inputs.confirmation != true }}
+        run: |
+          echo "Deployment confirmation is required"
+          exit 1
+
+  deploy:
+    name: AWS Infrastructure Deployment
+    needs: validate
+    runs-on: ubuntu-latest
+
+    environment: ${{ inputs.environment }}
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ inputs.aws_account_id }}:role/${{ secrets.DEPLOYMENT_ROLE }}
+          aws-region: ${{ inputs.aws_region }}
+          role-session-name: GitHubSelfServiceProvisioning
+
+      - name: Verify AWS Account
+        env:
+          EXPECTED_ACCOUNT: ${{ inputs.aws_account_id }}
+        run: |
+          ACTUAL_ACCOUNT=$(aws sts get-caller-identity \
+            --query Account --output text)
+
+          echo "Expected: $EXPECTED_ACCOUNT"
+          echo "Actual: $ACTUAL_ACCOUNT"
+
+          if [ "$ACTUAL_ACCOUNT" != "$EXPECTED_ACCOUNT" ]; then
+            echo "AWS Account mismatch"
+            exit 1
+          fi
+
+    #   - name: Setup Terraform
+    #     uses: hashicorp/setup-terraform@v3
+    #     with:
+    #       terraform_version: 1.9.8
+
+    #   - name: Generate Terraform Configuration
+    #     env:
+    #       AWS_ACCOUNT_ID: ${{ inputs.aws_account_id }}
+    #       AWS_REGION: ${{ inputs.aws_region }}
+    #       ENVIRONMENT: ${{ inputs.environment }}
+    #       RESOURCE_SELECTION: ${{ inputs.resource_selection }}
+    #       EC2_CONFIG: ${{ inputs.ec2_config }}
+    #       S3_CONFIG: ${{ inputs.s3_config }}
+    #       IAM_CONFIG: ${{ inputs.iam_config }}
+    #     run: |
+    #       mkdir -p terraform
+
+    #       jq -n \
+    #         --arg account "$AWS_ACCOUNT_ID" \
+    #         --arg region "$AWS_REGION" \
+    #         --arg environment "$ENVIRONMENT" \
+    #         --arg selection "$RESOURCE_SELECTION" \
+    #         --argjson ec2 "$EC2_CONFIG" \
+    #         --argjson s3 "$S3_CONFIG" \
+    #         --argjson iam "$IAM_CONFIG" \
+    #         '{
+    #           aws_account_id: $account,
+    #           aws_region: $region,
+    #           environment: $environment,
+    #           resource_selection: $selection,
+    #           ec2: $ec2,
+    #           s3: $s3,
+    #           iam: $iam
+    #         }' > terraform/terraform.tfvars.json
+
+    #   - name: Terraform Init
+    #     working-directory: terraform
+    #     run: terraform init
+
+    #   - name: Terraform Validate
+    #     working-directory: terraform
+    #     run: terraform validate
+
+    #   - name: Terraform Plan
+    #     if: ${{ inputs.operation == 'plan' || inputs.operation == 'apply' }}
+    #     working-directory: terraform
+    #     run: terraform plan -out=tfplan
+
+    #   - name: Terraform Apply
+    #     if: ${{ inputs.operation == 'apply' }}
+    #     working-directory: terraform
+    #     run: terraform apply -auto-approve tfplan
+
+    #   - name: Deployment Summary
+    #     if: always()
+    #     run: |
+    #       echo "## AWS Provisioning Summary" >> $GITHUB_STEP_SUMMARY
+    #       echo "- Account: ${{ inputs.aws_account_id }}" >> $GITHUB_STEP_SUMMARY
+    #       echo "- Region: ${{ inputs.aws_region }}" >> $GITHUB_STEP_SUMMARY
+    #       echo "- Environment: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+    #       echo "- Resources: ${{ inputs.resource_selection }}" >> $GITHUB_STEP_SUMMARY
+    #       echo "- Operation: ${{ inputs.operation }}" >> $GITHUB_STEP_SUMMARY
