@@ -1,5 +1,5 @@
 
-name: AWS Self Service Infrastructure Provisioning
+name: AWS EC2 Self Service Infrastructure Provisioning
 
 on:
   workflow_dispatch:
