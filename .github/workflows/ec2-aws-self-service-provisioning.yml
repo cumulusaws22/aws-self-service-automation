@@ -206,53 +206,98 @@ jobs:
             exit 1
           fi
 
-    #   - name: Setup Terraform
-    #     uses: hashicorp/setup-terraform@v3
-    #     with:
-    #       terraform_version: 1.9.8
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
 
-    #   - name: Generate Terraform Configuration
-    #     env:
-    #       AWS_ACCOUNT_ID: ${{ inputs.aws_account_id }}
-    #       AWS_REGION: ${{ inputs.aws_region }}
-    #       ENVIRONMENT: ${{ inputs.environment }}
-    #       RESOURCE_SELECTION: ${{ inputs.resource_selection }}
-    #       EC2_CONFIG: ${{ inputs.ec2_config }}
-    #       S3_CONFIG: ${{ inputs.s3_config }}
-    #       IAM_CONFIG: ${{ inputs.iam_config }}
-    #     run: |
-    #       mkdir -p terraform
+      - name: Generate Terraform Configuration
+        env:
+          AWS_ACCOUNT_ID: ${{ inputs.aws_account_id }}
+          AWS_REGION: ${{ inputs.aws_region }}
+          SUBNET_ID: ${{ inputs.subnet_id }}
+          AVAILABILITY_ZONE: ${{ inputs.availability_zone }}
+          AMI_ID: ${{ inputs.ami_id }}
+          INSTANCE_TYPE: ${{ inputs.instance_type }}
+          INSTANCE_NAME: ${{ inputs.instance_name }}
+          KEY_PAIR_NAME: ${{ inputs.key_pair_name }}
+          STORAGE_SIZE: ${{ inputs.storage_size }}
+          IAM_PROFILE_NAME: ${{ inputs.iam_profile_name }}
+          SECURITY_GROUP_IDS: ${{ inputs.security_group_ids }}
+          BACKUP_CONFIG: ${{ inputs.ec2_backup_config }}
+          PATCHING_CONFIG: ${{ inputs.ec2_patching_config }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          RESOURCE_SELECTION: ${{ inputs.resource_selection }}
+        run: |
+          mkdir -p terraform
 
-    #       jq -n \
-    #         --arg account "$AWS_ACCOUNT_ID" \
-    #         --arg region "$AWS_REGION" \
-    #         --arg environment "$ENVIRONMENT" \
-    #         --arg selection "$RESOURCE_SELECTION" \
-    #         --argjson ec2 "$EC2_CONFIG" \
-    #         --argjson s3 "$S3_CONFIG" \
-    #         --argjson iam "$IAM_CONFIG" \
-    #         '{
-    #           aws_account_id: $account,
-    #           aws_region: $region,
-    #           environment: $environment,
-    #           resource_selection: $selection,
-    #           ec2: $ec2,
-    #           s3: $s3,
-    #           iam: $iam
-    #         }' > terraform/terraform.tfvars.json
+          jq -n \
+            --arg account "$AWS_ACCOUNT_ID" \
+            --arg region "$AWS_REGION" \
+            --arg environment "$ENVIRONMENT" \
+            --arg selection "$RESOURCE_SELECTION" \
+            --arg subnet "$SUBNET_ID" \
+            --arg az "$AVAILABILITY_ZONE" \
+            --arg ami "$AMI_ID" \
+            --arg instance_type "$INSTANCE_TYPE" \
+            --arg instance_name "$INSTANCE_NAME" \
+            --arg key_pair "$KEY_PAIR_NAME" \
+            --arg storage_size "$STORAGE_SIZE" \
+            --arg iam_profile "$IAM_PROFILE_NAME" \
+            --arg security_groups "$SECURITY_GROUP_IDS" \
+            --arg backup "$BACKUP_CONFIG" \
+            --arg patching "$PATCHING_CONFIG" \
+            '{
+              aws_account_id: $account,
+              aws_region: $region,
+              availability_zone: $az,
+              subnet_id: $subnet,
+              ami_id: $ami,
+              instance_type: $instance_type,
+              instance_name: $instance_name,
+              key_pair_name: $key_pair,
+              storage_size: $storage_size,
+              iam_profile_name: $iam_profile,
+              security_group_ids: $security_groups,
+              backup_config: $backup,
+              patching_config: $patching,
+              environment: $environment,
+              resource_selection: $selection
+            }' > terraform/terraform.tfvars.json
 
-    #   - name: Terraform Init
-    #     working-directory: terraform
-    #     run: terraform init
 
-    #   - name: Terraform Validate
-    #     working-directory: terraform
-    #     run: terraform validate
+      - name: Generate Backend Configuration
+        env:
+          STATE_BUCKET: company-terraform-state
+          STATE_REGION: ${{ inputs.aws_region }}
+          AWS_ACCOUNT_ID: ${{ inputs.aws_account_id }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          cat > terraform/backend.hcl <<EOF
+          bucket       = "${STATE_BUCKET}"
+          key          = "${AWS_ACCOUNT_ID}/${ENVIRONMENT}/infrastructure.tfstate"
+          region       = "${STATE_REGION}"
+          encrypt      = true
+          use_lockfile = true
+          EOF
 
-    #   - name: Terraform Plan
-    #     if: ${{ inputs.operation == 'plan' || inputs.operation == 'apply' }}
-    #     working-directory: terraform
-    #     run: terraform plan -out=tfplan
+          echo "Backend configuration created"
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: |
+          terraform init \
+            -backend-config=backend.hcl \
+            -reconfigure
+
+      - name: Terraform Validate
+        working-directory: terraform
+        run: terraform validate
+
+      - name: Terraform Plan
+        if: ${{ inputs.operation == 'plan' || inputs.operation == 'apply' }}
+        working-directory: terraform
+        run: terraform plan -out=tfplan
 
     #   - name: Terraform Apply
     #     if: ${{ inputs.operation == 'apply' }}
