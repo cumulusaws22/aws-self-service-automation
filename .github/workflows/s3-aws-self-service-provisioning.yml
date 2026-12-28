@@ -212,6 +212,24 @@ jobs:
           block_public_access = "$BLOCK_PUBLIC_ACCESS"
           EOF
 
+      - name: Generate Backend Configuration
+        env:
+          STATE_BUCKET: company-terraform-state
+          STATE_REGION: ${{ inputs.aws_region }}
+          AWS_ACCOUNT_ID: ${{ inputs.aws_account_id }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          RESOURCE_SELECTION: ${{ inputs.resource_selection }}
+          BUCKET_NAME: ${{ inputs.bucket_name }}
+        run: |
+          cat > terraform/backend.hcl <<EOF
+          bucket       = "${STATE_BUCKET}-${AWS_ACCOUNT_ID}"
+          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${BUCKET_NAME}.tfstate"
+          region       = "${STATE_REGION}"
+          encrypt      = true
+          EOF
+
+          echo "Backend configuration created"
+
       - name: Terraform Init
         working-directory: terraform
         run: terraform init
