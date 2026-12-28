@@ -14,10 +14,6 @@ variable "availability_zone" {
   type = string
 }
 
-variable "ami_id" {
-  type = string
-}
-
 variable "operating_system" {
   description = "Operating system selected from GitHub Actions"
   type        = string
