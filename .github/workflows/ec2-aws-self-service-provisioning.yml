@@ -262,6 +262,8 @@ jobs:
           STATE_REGION: ${{ inputs.aws_region }}
           AWS_ACCOUNT_ID: ${{ inputs.aws_account_id }}
           ENVIRONMENT: ${{ inputs.environment }}
+          RESOURCE_SELECTION: ${{ inputs.resource_selection }}
+          INSTANCE_NAME: ${{ inputs.instance_name }}
         run: |
           cat > terraform/backend.hcl <<EOF
           bucket       = "${STATE_BUCKET}-${AWS_ACCOUNT_ID}"
