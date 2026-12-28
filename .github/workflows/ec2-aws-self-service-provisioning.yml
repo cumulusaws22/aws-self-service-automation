@@ -151,6 +151,7 @@ jobs:
       - name: Validate JSON
         env:
           subnet_id: ${{ inputs.subnet_id }}
+          aws_region: ${{ inputs.aws_region }}
           availability_zone: ${{ inputs.availability_zone }}
           ami_id: ${{ inputs.ami_id }}
           instance_type: ${{ inputs.instance_type }}

@@ -1,8 +1,13 @@
 
 locals {
-  create_ec2 = (
-    var.resource_selection == "all" ||
-    var.resource_selection == "ec2"
+    create_ec2 = (
+        var.resource_selection == "all" ||
+        var.resource_selection == "ec2"
+  )
+
+    create_s3 = (
+        var.resource_selection == "all" ||
+        var.resource_selection == "s3"
   )
 }
 
@@ -21,4 +26,51 @@ resource "aws_instance" "ec2" {
     Backup      = var.backup_config
     Patching    = var.patching_config
   }
+}
+
+#####################################################
+# S3 Bucket Creation
+##########################################################
+resource "aws_s3_bucket" "bucket" {
+  count = local.create_s3 ? 1 : 0
+
+  bucket = var.s3.bucket_name
+
+  tags = {
+    Environment = var.environment
+    ManagedBy   = "GitHubActions"
+  }
+}
+
+resource "aws_s3_bucket_versioning" "versioning" {
+  count = local.create_s3 && var.s3.versioning == "yes" ? 1 : 0
+
+  bucket = aws_s3_bucket.bucket[0].id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "encryption" {
+  count = local.create_s3 && var.s3.encryption == "yes" ? 1 : 0
+
+  bucket = aws_s3_bucket.bucket[0].id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "block" {
+  count = local.create_s3 ? 1 : 0
+
+  bucket = aws_s3_bucket.bucket[0].id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
