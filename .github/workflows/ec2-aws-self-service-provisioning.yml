@@ -243,10 +243,10 @@ jobs:
           ami_id             = "$AMI_ID"
           instance_type      = "$INSTANCE_TYPE"
           instance_name      = "$INSTANCE_NAME"
-          key_pair_name      = "$KEY_PAIR_NAME"-"$AWS_REGION"
-          storage_size       = $STORAGE_SIZE
+          key_pair_name      = "$KEY_PAIR_NAME$AWS_REGION"
+          storage_size       = "$STORAGE_SIZE"
           iam_profile_name   = "$IAM_PROFILE_NAME"
-          security_group_ids = $SECURITY_GROUP_IDS
+          security_group_ids = "$SECURITY_GROUP_IDS"
           backup_config      = "$BACKUP_CONFIG"
           patching_config    = "$PATCHING_CONFIG"
           environment        = "$ENVIRONMENT"
