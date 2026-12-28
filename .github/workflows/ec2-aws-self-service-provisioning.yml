@@ -288,17 +288,17 @@ jobs:
         working-directory: terraform
         run: terraform plan -out=tfplan
 
-    #   - name: Terraform Apply
-    #     if: ${{ inputs.operation == 'apply' }}
-    #     working-directory: terraform
-    #     run: terraform apply -auto-approve tfplan
+      - name: Terraform Apply
+        if: ${{ inputs.operation == 'apply' }}
+        working-directory: terraform
+        run: terraform apply -auto-approve tfplan
 
-    #   - name: Deployment Summary
-    #     if: always()
-    #     run: |
-    #       echo "## AWS Provisioning Summary" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Account: ${{ inputs.aws_account_id }}" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Region: ${{ inputs.aws_region }}" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Environment: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Resources: ${{ inputs.resource_selection }}" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Operation: ${{ inputs.operation }}" >> $GITHUB_STEP_SUMMARY
+      - name: Deployment Summary
+        if: always()
+        run: |
+          echo "## AWS Provisioning Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Account: ${{ inputs.aws_account_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Region: ${{ inputs.aws_region }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Environment: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Resources: ${{ inputs.resource_selection }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Operation: ${{ inputs.operation }}" >> $GITHUB_STEP_SUMMARY
