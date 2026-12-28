@@ -242,7 +242,7 @@ jobs:
           aws_region         = "$AWS_REGION"
           subnet_id          = "$SUBNET_ID"
           availability_zone  = "$AVAILABILITY_ZONE"
-          ami_id             = "$AMI_ID"
+          operating_system   = "$AMI_ID"
           instance_type      = "$INSTANCE_TYPE"
           instance_name      = "$INSTANCE_NAME"
           key_pair_name      = "$KEY_PAIR_NAME$AWS_REGION"
