@@ -108,14 +108,20 @@ on:
       ec2_backup_config:
         description: "EC2 Backup Configuration"
         required: false
-        type: string
-        default: "false"
+        type: choice
+        options:
+          - Enabled
+          - Disabled
+        default: "Enabled"
 
       ec2_patching_config:
         description: "EC2 Patching Configuration"
         required: false
-        type: string
-        default: "true"
+        type: choice
+        options:
+          - Enabled
+          - Disabled
+        default: "Enabled"
 
       confirmation:
         description: "Confirm that the deployment details are correct"
@@ -229,41 +235,23 @@ jobs:
           ENVIRONMENT: ${{ inputs.environment }}
           RESOURCE_SELECTION: ${{ inputs.resource_selection }}
         run: |
-          mkdir -p terraform
-
-          jq -n \
-            --arg account "$AWS_ACCOUNT_ID" \
-            --arg region "$AWS_REGION" \
-            --arg environment "$ENVIRONMENT" \
-            --arg selection "$RESOURCE_SELECTION" \
-            --arg subnet "$SUBNET_ID" \
-            --arg az "$AVAILABILITY_ZONE" \
-            --arg ami "$AMI_ID" \
-            --arg instance_type "$INSTANCE_TYPE" \
-            --arg instance_name "$INSTANCE_NAME" \
-            --arg key_pair "$KEY_PAIR_NAME" \
-            --arg storage_size "$STORAGE_SIZE" \
-            --arg iam_profile "$IAM_PROFILE_NAME" \
-            --arg security_groups "$SECURITY_GROUP_IDS" \
-            --arg backup "$BACKUP_CONFIG" \
-            --arg patching "$PATCHING_CONFIG" \
-            '{
-              aws_account_id: $account,
-              aws_region: $region,
-              availability_zone: $az,
-              subnet_id: $subnet,
-              ami_id: $ami,
-              instance_type: $instance_type,
-              instance_name: $instance_name,
-              key_pair_name: $key_pair,
-              storage_size: $storage_size,
-              iam_profile_name: $iam_profile,
-              security_group_ids: $security_groups,
-              backup_config: $backup,
-              patching_config: $patching,
-              environment: $environment,
-              resource_selection: $selection
-            }' > terraform/terraform.tfvars.json
+          cat > terraform/terraform.tfvars <<EOF
+          aws_account_id     = "$AWS_ACCOUNT_ID"
+          aws_region         = "$AWS_REGION"
+          subnet_id          = "$SUBNET_ID"
+          availability_zone  = "$AVAILABILITY_ZONE"
+          ami_id             = "$AMI_ID"
+          instance_type      = "$INSTANCE_TYPE"
+          instance_name      = "$INSTANCE_NAME"
+          key_pair_name      = "$KEY_PAIR_NAME"-"$AWS_REGION"
+          storage_size       = $STORAGE_SIZE
+          iam_profile_name   = "$IAM_PROFILE_NAME"
+          security_group_ids = $SECURITY_GROUP_IDS
+          backup_config      = "$BACKUP_CONFIG"
+          patching_config    = "$PATCHING_CONFIG"
+          environment        = "$ENVIRONMENT"
+          resource_selection = "$RESOURCE_SELECTION"
+          EOF
 
 
       - name: Generate Backend Configuration
