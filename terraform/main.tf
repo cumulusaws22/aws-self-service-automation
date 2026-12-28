@@ -34,7 +34,7 @@ resource "aws_instance" "ec2" {
 resource "aws_s3_bucket" "bucket" {
   count = local.create_s3 ? 1 : 0
 
-  bucket = var.s3.bucket_name
+  bucket = var.s3_bucket_name
 
   tags = {
     Environment = var.environment
