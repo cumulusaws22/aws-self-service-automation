@@ -6,7 +6,7 @@ data "aws_ami" "selected" {
   owners = (
     var.operating_system == "Amazon Linux 2023" ? ["amazon"] :
     var.operating_system == "Ubuntu 24.04" ? ["099720109477"] :
-    var.operating_system == "Red Hat Enterprise Linux 9" ? ["309956199498"] :
+    var.operating_system == "Red Hat Enterprise Linux 10" ? ["309956199498"] :
     var.operating_system == "Windows Server 2025" ? ["801119661308"] :
     []
   )
