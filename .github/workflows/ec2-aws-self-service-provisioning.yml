@@ -235,6 +235,8 @@ jobs:
           ENVIRONMENT: ${{ inputs.environment }}
           RESOURCE_SELECTION: ${{ inputs.resource_selection }}
         run: |
+          SECURITY_GROUP_LIST=$(echo "$SECURITY_GROUP_IDS" | jq -Rc '
+          split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))')
           cat > terraform/terraform.tfvars <<EOF
           aws_account_id     = "$AWS_ACCOUNT_ID"
           aws_region         = "$AWS_REGION"
@@ -246,7 +248,7 @@ jobs:
           key_pair_name      = "$KEY_PAIR_NAME$AWS_REGION"
           storage_size       = "$STORAGE_SIZE"
           iam_profile_name   = "$IAM_PROFILE_NAME"
-          security_group_ids = "$SECURITY_GROUP_IDS"
+          security_group_ids = "$SECURITY_GROUP_LIST"
           backup_config      = "$BACKUP_CONFIG"
           patching_config    = "$PATCHING_CONFIG"
           environment        = "$ENVIRONMENT"
