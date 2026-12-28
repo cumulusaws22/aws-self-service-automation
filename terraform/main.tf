@@ -18,7 +18,7 @@ resource "aws_instance" "ec2" {
     Name        = var.instance_name
     Environment = var.environment
     ManagedBy   = "GitHubActions"
-    Backup      = var.ec2_backup_config
-    Patching    = var.ec2_patching_config
+    Backup      = var.backup_config
+    Patching    = var.patching_config
   }
 }

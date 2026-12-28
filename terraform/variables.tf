@@ -42,11 +42,11 @@ variable "security_group_ids" {
   type = list(string)
 }
 
-variable "ec2_backup_config" {
+variable "backup_config" {
   type = string
 }
 
-variable "ec2_patching_config" {
+variable "patching_config" {
   type = string
 }
 
