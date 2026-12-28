@@ -41,10 +41,10 @@ on:
         required: true
         type: choice
         options:
-          - Amazon Linux 2
-          - Ubuntu 20.04 LTS
+          - Amazon Linux 2023
+          - Ubuntu 24.04
+          - Red Hat Enterprise Linux 10
           - Windows Server 2025
-          - RHEL 8
 
 
       instance_type:

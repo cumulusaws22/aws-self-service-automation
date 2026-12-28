@@ -18,6 +18,22 @@ variable "ami_id" {
   type = string
 }
 
+variable "operating_system" {
+  description = "Operating system selected from GitHub Actions"
+  type        = string
+
+  validation {
+    condition = contains([
+      "Amazon Linux 2023",
+      "Ubuntu 24.04",
+      "Red Hat Enterprise Linux 10",
+      "Windows Server 2025"
+    ], var.operating_system)
+
+    error_message = "Unsupported operating system selected."
+  }
+}
+
 variable "instance_type" {
   type = string
 }
