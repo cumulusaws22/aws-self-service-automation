@@ -265,7 +265,7 @@ jobs:
         run: |
           cat > terraform/backend.hcl <<EOF
           bucket       = "${STATE_BUCKET}-${AWS_ACCOUNT_ID}"
-          key          = "${ENVIRONMENT}/infrastructure.tfstate"
+          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${INSTANCE_NAME}.tfstate"
           region       = "${STATE_REGION}"
           encrypt      = true
           EOF

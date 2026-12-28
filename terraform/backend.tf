@@ -6,7 +6,7 @@ terraform {
   required_version = ">= 1.5.0"
     backend "s3" {
     bucket  = "company-terraform-state-${var.aws_account_id}"
-    key     = "${var.environment}/infrastructure.tfstate"
+    key     = "${var.environment}/${var.resource_selection}/${var.instance_name}.tfstate"
     region  = "${var.aws_region}"
     encrypt = true
   }
