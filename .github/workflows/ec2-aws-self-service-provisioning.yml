@@ -248,7 +248,7 @@ jobs:
           key_pair_name      = "$KEY_PAIR_NAME$AWS_REGION"
           storage_size       = "$STORAGE_SIZE"
           iam_profile_name   = "$IAM_PROFILE_NAME"
-          security_group_ids = "$SECURITY_GROUP_LIST"
+          security_group_ids = $SECURITY_GROUP_LIST
           backup_config      = "$BACKUP_CONFIG"
           patching_config    = "$PATCHING_CONFIG"
           environment        = "$ENVIRONMENT"
