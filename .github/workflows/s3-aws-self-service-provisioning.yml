@@ -61,17 +61,18 @@ on:
 
       kms_key_arn:
         description: "KMS Key ARN (Required if SSE-KMS is selected)"
+        # if: ${{ inputs.encryption == 'SSE-KMS' }}
         required: false
         type: string
 
       block_public_access:
-        description: "Block Public Access"
+        description: "Block Public Access - (true/false)"
         required: true
-        type: boolean
-        default: true
+        type: string
+        default: "true"
 
       operation:
-        description: "Form 5 - Terraform Operation"
+        description: "Terraform Operation"
         required: true
         type: choice
         options:
