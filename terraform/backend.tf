@@ -3,7 +3,7 @@ provider "aws" {
 }
 
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.17.3"
     backend "s3" {
     # bucket  = "company-terraform-state-${var.aws_account_id}"
     # key     = "${var.environment}/${var.resource_selection}/${var.instance_name}.tfstate"
