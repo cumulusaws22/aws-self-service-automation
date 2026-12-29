@@ -1,0 +1,153 @@
+
+name: Terraform Destroy AWS Resources
+
+on:
+  workflow_dispatch:
+    inputs:
+      aws_account_id:
+        description: 'Target AWS Account ID'
+        required: true
+        type: string
+
+      aws_region:
+        description: 'AWS Region'
+        required: true
+        type: choice
+        options:
+          - us-east-1
+          - us-east-2
+          - eu-west-1
+          - ap-south-1
+
+      environment:
+        description: 'Environment'
+        required: true
+        type: choice
+        options:
+          - dev
+          - uat
+          - prod
+
+      resource_selection:
+        description: 'Select resource to destroy'
+        required: true
+        type: choice
+        options:
+          - ec2
+          - s3
+
+      instance_name:
+        description: 'EC2 instance name / IAM state identifier'
+        required: false
+        type: string
+
+      s3_bucket_name:
+        description: 'S3 bucket name'
+        required: false
+        type: string
+
+      confirmation:
+        description: 'Type DESTROY to confirm'
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  destroy:
+    name: Destroy AWS Infrastructure
+    runs-on: ubuntu-latest
+
+    # Configure required reviewers in GitHub Environment settings.
+    environment: terraform-destroy
+
+    env:
+      AWS_ACCOUNT_ID: ${{ inputs.aws_account_id }}
+      AWS_REGION: ${{ inputs.aws_region }}
+      ENVIRONMENT: ${{ inputs.environment }}
+      RESOURCE_SELECTION: ${{ inputs.resource_selection }}
+      INSTANCE_NAME: ${{ inputs.instance_name }}
+      S3_BUCKET_NAME: ${{ inputs.s3_bucket_name }}
+
+    steps:
+      - name: Validate Destruction Request
+        run: |
+          if [[ "$CONFIRMATION" != "DESTROY" ]]; then
+            echo "ERROR: Type DESTROY to confirm."
+            exit 1
+          fi
+
+          case "$RESOURCE_SELECTION" in
+            ec2)
+              if [[ -z "$INSTANCE_NAME" ]]; then
+                echo "ERROR: Instance/state identifier is required."
+                exit 1
+              fi
+              ;;
+            s3)
+              if [[ -z "$S3_BUCKET_NAME" ]]; then
+                echo "ERROR: S3 bucket name is required."
+                exit 1
+              fi
+              ;;
+          esac
+
+          if [[ ! "$AWS_ACCOUNT_ID" =~ ^[0-9]{12}$ ]]; then
+            echo "ERROR: Invalid AWS Account ID."
+            exit 1
+          fi
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ inputs.aws_account_id }}:role/GitHubActions-Terraform-Role
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Generate Dynamic Backend Configuration
+        run: |
+          case "$RESOURCE_SELECTION" in
+            ec2)
+              STATE_NAME="$INSTANCE_NAME"
+              ;;
+            s3)
+              STATE_NAME="$S3_BUCKET_NAME"
+              ;;
+          esac
+
+          cat > terraform/backend.hcl <<EOF
+          bucket       = "company-terraform-state-${AWS_ACCOUNT_ID}"
+          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${STATE_NAME}.tfstate"
+          region       = "${AWS_REGION}"
+          encrypt      = true
+          use_lockfile = true
+          EOF
+
+          echo "Backend configuration generated."
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: terraform init -backend-config=backend.hcl -reconfigure
+
+      - name: Terraform Validate
+        working-directory: terraform
+        run: terraform validate
+
+      - name: Terraform Destroy Plan
+        working-directory: terraform
+        run: terraform plan -destroy -out=destroy.tfplan
+
+      - name: Terraform Destroy Apply
+        working-directory: terraform
+        run: terraform apply -auto-approve destroy.tfplan
