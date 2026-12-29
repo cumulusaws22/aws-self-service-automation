@@ -244,7 +244,7 @@ jobs:
       - name: Terraform Plan
         if: ${{ inputs.operation == 'plan' || inputs.operation == 'apply' }}
         working-directory: terraform
-        run: terraform plan -out=tfplan
+        run: terraform plan -var="aws_account_id=${{ inputs.aws_account_id }}" -var="aws_region=${{ inputs.aws_region }}" -var="environment=${{ inputs.environment }}" -var="resource_selection=${{ inputs.resource_selection }}" -var="bucket_name=${{ inputs.bucket_name }}" -out=tfplan
 
     #   - name: Terraform Apply
     #     if: ${{ inputs.operation == 'apply' }}
