@@ -153,8 +153,9 @@ jobs:
           RESOURCE_SELECTION: ${{ inputs.resource_selection }}
           INSTANCE_NAME: ${{ inputs.instance_name }}
           S3_BUCKET_NAME: ${{ inputs.s3_bucket_name }}
-        run: terraform plan -destroy -out=destroy.tfplan
+        # run: terraform plan -destroy -out=destroy.tfplan
+        run: terraform plan -destroy -out=tfplan
 
       - name: Terraform Destroy Apply
         working-directory: terraform
-        run: terraform apply -auto-approve destroy.tfplan
+        run: terraform apply -auto-approve tfplan
