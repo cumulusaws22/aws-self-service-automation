@@ -146,6 +146,13 @@ jobs:
 
       - name: Terraform Destroy Plan
         working-directory: terraform
+        env:
+          AWS_ACCOUNT_ID: ${{ inputs.aws_account_id }}
+          AWS_REGION: ${{ inputs.aws_region }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          RESOURCE_SELECTION: ${{ inputs.resource_selection }}
+          INSTANCE_NAME: ${{ inputs.instance_name }}
+          S3_BUCKET_NAME: ${{ inputs.s3_bucket_name }}
         run: terraform plan -destroy -out=destroy.tfplan
 
       - name: Terraform Destroy Apply
