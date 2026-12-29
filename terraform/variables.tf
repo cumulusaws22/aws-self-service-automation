@@ -54,14 +54,6 @@ variable "security_group_ids" {
   type = list(string)
 }
 
-variable "backup_config" {
-  type = string
-}
-
-variable "patching_config" {
-  type = string
-}
-
 variable "environment" {
   type = string
 }
