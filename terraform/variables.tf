@@ -36,10 +36,12 @@ variable "instance_type" {
 
 variable "instance_name" {
   type = string
+  default = null
 }
 
 variable "key_pair_name" {
   type = string
+  default = null
 }
 
 variable "storage_size" {
@@ -48,6 +50,7 @@ variable "storage_size" {
 
 variable "iam_profile_name" {
   type = string
+  default = null
 }
 
 variable "security_group_ids" {
@@ -56,10 +59,12 @@ variable "security_group_ids" {
 
 variable "backup_config" {
   type = string
+  default = null
 }
 
 variable "patching_config" {
   type = string
+  default = null
 }
 
 variable "environment" {
