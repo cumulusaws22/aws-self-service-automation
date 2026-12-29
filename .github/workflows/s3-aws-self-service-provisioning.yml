@@ -67,11 +67,8 @@ on:
       block_public_access:
         description: "Block Public Access"
         required: true
-        type: choice
-        options:
-          - Enabled
-          - Disabled
-        default: Enabled
+        type: boolean
+        default: true
 
       operation:
         description: "Form 5 - Terraform Operation"

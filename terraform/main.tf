@@ -1,14 +1,20 @@
 
-locals {
-    create_ec2 = (
-        var.resource_selection == "all" ||
-        var.resource_selection == "ec2"
-  )
+# locals {
+#     create_ec2 = (
+#         var.resource_selection == "all" ||
+#         var.resource_selection == "ec2"
+#   )
 
-    create_s3 = (
-        var.resource_selection == "all" ||
-        var.resource_selection == "s3"
-  )
+#     create_s3 = (
+#         var.resource_selection == "all" ||
+#         var.resource_selection == "s3"
+#   )
+# }
+
+locals {
+  create_ec2 = contains(["ec2", "all"], var.resource_selection)
+  create_s3  = contains(["s3", "all"], var.resource_selection)
+  create_iam = contains(["iam", "all"], var.resource_selection)
 }
 
 resource "aws_instance" "ec2" {
@@ -32,46 +38,59 @@ resource "aws_instance" "ec2" {
 #####################################################
 # S3 Bucket Creation
 ##########################################################
-resource "aws_s3_bucket" "bucket" {
+
+module "s3" {
+  source = "./modules/s3"
+
   count = local.create_s3 ? 1 : 0
 
-  bucket = var.s3_bucket_name
-
-  tags = {
-    Environment = var.environment
-    ManagedBy   = "GitHubActions"
-  }
+  s3_bucket_name = var.s3_bucket_name
+  environment    = var.environment
+  versioning     = var.s3.versioning
+  encryption     = var.s3.encryption
 }
 
-resource "aws_s3_bucket_versioning" "versioning" {
-  count = local.create_s3 && var.s3.versioning == "yes" ? 1 : 0
 
-  bucket = aws_s3_bucket.bucket[0].id
+# resource "aws_s3_bucket" "bucket" {
+#   count = local.create_s3 ? 1 : 0
 
-  versioning_configuration {
-    status = "Enabled"
-  }
-}
+#   bucket = var.s3_bucket_name
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "encryption" {
-  count = local.create_s3 && var.s3.encryption == "yes" ? 1 : 0
+#   tags = {
+#     Environment = var.environment
+#     ManagedBy   = "GitHubActions"
+#   }
+# }
 
-  bucket = aws_s3_bucket.bucket[0].id
+# resource "aws_s3_bucket_versioning" "versioning" {
+#   count = local.create_s3 && var.s3.versioning == "yes" ? 1 : 0
 
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
-}
+#   bucket = aws_s3_bucket.bucket[0].id
 
-resource "aws_s3_bucket_public_access_block" "block" {
-  count = local.create_s3 ? 1 : 0
+#   versioning_configuration {
+#     status = "Enabled"
+#   }
+# }
 
-  bucket = aws_s3_bucket.bucket[0].id
+# resource "aws_s3_bucket_server_side_encryption_configuration" "encryption" {
+#   count = local.create_s3 && var.s3.encryption == "yes" ? 1 : 0
 
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
+#   bucket = aws_s3_bucket.bucket[0].id
+
+#   rule {
+#     apply_server_side_encryption_by_default {
+#       sse_algorithm = "AES256"
+#     }
+#   }
+# }
+
+# resource "aws_s3_bucket_public_access_block" "block" {
+#   count = local.create_s3 ? 1 : 0
+
+#   bucket = aws_s3_bucket.bucket[0].id
+
+#   block_public_acls       = true
+#   block_public_policy     = true
+#   ignore_public_acls      = true
+#   restrict_public_buckets = true
+# }
