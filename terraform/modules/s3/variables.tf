@@ -34,5 +34,5 @@ variable "versioning" {
 # }
 
 variable "block_public_access" {
-  type = boolean
+  type = string
 }
