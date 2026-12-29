@@ -14,7 +14,7 @@
 locals {
   create_ec2 = contains(["ec2", "all"], var.resource_selection)
   create_s3  = contains(["s3", "all"], var.resource_selection)
-  create_iam = contains(["iam", "all"], var.resource_selection)
+  #create_iam = contains(["iam", "all"], var.resource_selection)
 }
 
 resource "aws_instance" "ec2" {
@@ -46,8 +46,9 @@ module "s3" {
 
   s3_bucket_name = var.s3_bucket_name
   environment    = var.environment
-  versioning     = var.s3.versioning
-  encryption     = var.s3.encryption
+#   encryption     = var.s3.encryption
+  versioning          = var.versioning
+  block_public_access = var.block_public_access
 }
 
 
