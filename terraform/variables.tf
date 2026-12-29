@@ -10,9 +10,9 @@ variable "subnet_id" {
   type = string
 }
 
-variable "availability_zone" {
-  type = string
-}
+# variable "availability_zone" {
+#   type = string
+# }
 
 variable "operating_system" {
   description = "Operating system selected from GitHub Actions"
