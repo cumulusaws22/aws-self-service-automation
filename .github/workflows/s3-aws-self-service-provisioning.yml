@@ -245,10 +245,10 @@ jobs:
         working-directory: terraform
         run: terraform plan -var="aws_account_id=${{ inputs.aws_account_id }}" -var="aws_region=${{ inputs.aws_region }}" -var="environment=${{ inputs.environment }}" -var="resource_selection=${{ inputs.resource_selection }}" -var="bucket_name=${{ inputs.bucket_name }}" -var="versioning=${{ inputs.versioning }}" -var="block_public_access=${{ inputs.block_public_access }}" -v -out=tfplan
 
-    #   - name: Terraform Apply
-    #     if: ${{ inputs.operation == 'apply' }}
-    #     working-directory: terraform
-    #     run: terraform apply -auto-approve tfplan
+      - name: Terraform Apply
+        if: ${{ inputs.operation == 'apply' }}
+        working-directory: terraform
+        run: terraform apply -auto-approve tfplan
 
     #   - name: Deployment Summary
     #     if: always()
