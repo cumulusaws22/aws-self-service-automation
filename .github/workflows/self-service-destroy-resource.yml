@@ -131,7 +131,7 @@ jobs:
           key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${STATE_NAME}.tfstate"
           region       = "${AWS_REGION}"
           encrypt      = true
-          use_lockfile = true
+          use_lockfile = false
           EOF
 
           echo "Backend configuration generated."
@@ -153,9 +153,8 @@ jobs:
           RESOURCE_SELECTION: ${{ inputs.resource_selection }}
           INSTANCE_NAME: ${{ inputs.instance_name }}
           S3_BUCKET_NAME: ${{ inputs.s3_bucket_name }}
-        # run: terraform plan -destroy -out=destroy.tfplan
-        run: terraform plan -destroy -out=tfplan
+        run: terraform plan -destroy -out=destroy.tfplan
 
       - name: Terraform Destroy Apply
         working-directory: terraform
-        run: terraform apply -auto-approve tfplan
+        run: terraform apply -auto-approve destroy.tfplan
