@@ -13,8 +13,6 @@
 
 locals {
   create_ec2 = contains(["ec2", "all"], var.resource_selection)
-  create_s3  = contains(["s3", "all"], var.resource_selection)
-  #create_iam = contains(["iam", "all"], var.resource_selection)
 }
 
 resource "aws_instance" "ec2" {
@@ -34,23 +32,6 @@ resource "aws_instance" "ec2" {
     Patching    = var.patching_config
   }
 }
-
-#####################################################
-# S3 Bucket Creation
-##########################################################
-
-module "s3" {
-  source = "./modules/s3"
-
-  count = local.create_s3 ? 1 : 0
-
-  s3_bucket_name = var.s3_bucket_name
-  environment    = var.environment
-#   encryption     = var.s3.encryption
-  versioning          = var.versioning
-  block_public_access = var.block_public_access
-}
-
 
 # resource "aws_s3_bucket" "bucket" {
 #   count = local.create_s3 ? 1 : 0
