@@ -46,6 +46,14 @@ on:
         required: false
         type: string
 
+      operation:
+        description: "Terraform Operation"
+        required: true
+        type: choice
+        options:
+          - plan
+          - apply
+
       confirmation:
         description: 'Type DESTROY to confirm'
         required: true
@@ -143,34 +151,30 @@ jobs:
       - name: Retrieve Original Terraform Variables
         env:
           STATE_BUCKET: company-terraform-state-${{ inputs.aws_account_id }}
-          STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.s3_bucket_name }}/${{ inputs.s3_bucket_name }}"
+          STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.instance_name }}/${{ inputs.instance_name }}"
+          # STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.s3_bucket_name }}/${{ inputs.s3_bucket_name }}
         run: |
           aws s3 cp \
             "s3://${STATE_BUCKET}/${STATE_KEY}.tfvars" \
-            terraform/$RESOURCE_SELECTION/terraform.tfvars
+            terraform/${{ inputs.resource_selection }}/terraform.tfvars
 
-          if [ ! -s terraform/$RESOURCE_SELECTION/terraform.tfvars ]; then
+          if [ ! -s terraform/${{ inputs.resource_selection }}/terraform.tfvars ]; then
             echo "ERROR: Original Terraform variables are missing."
             exit 1
           fi
 
           echo "Original Terraform variables retrieved."
 
-      # - name: Terraform Validate
-      #   working-directory: terraform/$RESOURCE_SELECTION
-      #   run: terraform validate
+      - name: Terraform Validate
+        working-directory: terraform/${{ inputs.resource_selection }}
+        run: terraform validate
 
       - name: Terraform Destroy Plan
+        if: ${{ inputs.operation == 'plan' || inputs.operation == 'apply' }}
         working-directory: terraform/${{ inputs.resource_selection }}
-        # env:
-        #     TF_VAR_aws_account_id: ${{ inputs.aws_account_id }}
-        #     TF_VAR_aws_region: ${{ inputs.aws_region }}
-        #     TF_VAR_environment: ${{ inputs.environment }}
-        #     TF_VAR_resource_selection: ${{ inputs.resource_selection }}
-        #     TF_VAR_instance_name: ${{ inputs.instance_name }}
-        #     TF_VAR_s3_bucket_name: ${{ inputs.s3_bucket_name }}
         run: terraform plan -destroy -input=false -var-file=terraform.tfvars -out=destroy.tfplan
 
       - name: Terraform Destroy Apply
+        if: ${{ inputs.operation == 'apply' }}
         working-directory: terraform/${{ inputs.resource_selection }}
         run: terraform apply -auto-approve destroy.tfplan
