@@ -47,8 +47,8 @@ on:
         type: choice
         options:
           - Enabled
-          - Suspended
-        default: "Suspended"
+          - Disabled
+        default: "Disabled"
 
       encryption:
         description: "Enable Encryption"
