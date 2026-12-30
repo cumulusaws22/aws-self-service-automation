@@ -134,10 +134,10 @@ jobs:
           use_lockfile = false
           EOF
 
-          echo "Backend configuration generated."
+          echo "Backend configuration generated. ${key}"
 
       - name: Terraform Init
-        working-directory: terraform/$RESOURCE_SELECTION
+        working-directory: terraform/${{ inputs.resource_selection }}
         run: terraform init -backend-config=backend.hcl -reconfigure
 
       - name: Retrieve Original Terraform Variables
