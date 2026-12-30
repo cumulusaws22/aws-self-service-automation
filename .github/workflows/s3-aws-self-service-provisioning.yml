@@ -104,7 +104,7 @@ jobs:
           block_public_access: ${{ inputs.block_public_access }}
         run: |
           # Validate JSON inputs
-          for var in aws_region bucket_name versioning encryption block_public_access; do
+          for var in aws_region bucket_name versioning block_public_access; do
             value="${!var}"
             if [[ -z "$value" ]]; then
               echo "Error: $var is empty"
