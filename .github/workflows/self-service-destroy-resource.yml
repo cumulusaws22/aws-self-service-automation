@@ -188,9 +188,13 @@ jobs:
           STATE_KEY1: ${{ inputs.resource_selection == 'ec2' && format('{0}/{1}/{2}/{2}', inputs.environment, inputs.resource_selection, inputs.instance_name) || format('{0}/{1}/{2}/{2}', inputs.environment, inputs.resource_selection, inputs.s3_bucket_name) }}
           STATE_KEY2: ${{ inputs.resource_selection == 'ec2' && format('{0}/{1}/{2}/{3}/{3}', inputs.confirmation, inputs.environment, inputs.resource_selection, inputs.instance_name) || format('{0}/{1}/{2}/{3}/{3}', inputs.confirmation, inputs.environment, inputs.resource_selection, inputs.s3_bucket_name) }}
         run: |
-          aws s3 cp "s3://${STATE_BUCKET}/${STATE_KEY1}.tfvars" \
+          aws s3 mv "s3://${STATE_BUCKET}/${STATE_KEY1}.tfvars" \
             "s3://${STATE_BUCKET}/${STATE_KEY2}.tfvars" \
             --sse AES256
+
+          aws s3 mv "s3://${STATE_BUCKET}/${STATE_KEY1}.tfstate" \
+              "s3://${STATE_BUCKET}/${STATE_KEY2}.tfstate" \
+              --sse AES256
 
           echo "Terraform resources saved for future reference."
 
