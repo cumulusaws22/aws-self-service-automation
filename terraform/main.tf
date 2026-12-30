@@ -23,7 +23,7 @@ resource "aws_instance" "ec2" {
   ami                    = data.aws_ami.selected.id
   instance_type          = var.instance_type
   subnet_id              = var.subnet_id
-  #availability_zone      = var.availability_zone
+  availability_zone      = var.availability_zone
   vpc_security_group_ids = var.security_group_ids
 
   tags = {
