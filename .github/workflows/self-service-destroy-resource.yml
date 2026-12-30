@@ -161,7 +161,7 @@ jobs:
       #   run: terraform validate
 
       - name: Terraform Destroy Plan
-        working-directory: terraform/$RESOURCE_SELECTION
+        working-directory: terraform/${{ inputs.resource_selection }}
         # env:
         #     TF_VAR_aws_account_id: ${{ inputs.aws_account_id }}
         #     TF_VAR_aws_region: ${{ inputs.aws_region }}
@@ -172,5 +172,5 @@ jobs:
         run: terraform plan -destroy -input=false -var-file=terraform.tfvars -out=destroy.tfplan
 
       - name: Terraform Destroy Apply
-        working-directory: terraform/$RESOURCE_SELECTION
+        working-directory: terraform/${{ inputs.resource_selection }}
         run: terraform apply -auto-approve destroy.tfplan
