@@ -25,7 +25,7 @@ on:
         type: choice
         options:
           - dev
-          - uat
+          - qa
           - prod
 
       resource_selection:
