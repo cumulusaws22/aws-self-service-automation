@@ -71,9 +71,9 @@ on:
         description: "Select - Key Pair Name"
         required: true
         type: string
-        default: ec2-key-pair-
+        default: "ec2-key-pair-us-east-1"
 
-      storage_size:
+      root_volume_size:
         description: "Enter - Storage Size (GB)"
         required: true
         type: string
@@ -157,7 +157,7 @@ jobs:
           instance_type: ${{ inputs.instance_type }}
           instance_name: ${{ inputs.instance_name }}
           key_pair_name: ${{ inputs.key_pair_name }}
-          storage_size: ${{ inputs.storage_size }}
+          root_volume_size: ${{ inputs.root_volume_size }}
           iam_profile_name: ${{ inputs.iam_profile_name }}
           security_group_ids: ${{ inputs.security_group_ids }}
           environment: ${{ inputs.environment }}
@@ -165,7 +165,7 @@ jobs:
           ec2_patching_config: ${{ inputs.ec2_patching_config }}
         run: |
           # Validate JSON inputs
-          for var in subnet_id ami_id instance_type key_pair_name storage_size security_group_ids environment ec2_backup_config ec2_patching_config; do
+          for var in subnet_id ami_id instance_type key_pair_name root_volume_size security_group_ids environment ec2_backup_config ec2_patching_config; do
             value="${!var}"
             if [[ -z "$value" ]]; then
               echo "Error: $var is empty"
@@ -228,7 +228,7 @@ jobs:
           INSTANCE_TYPE: ${{ inputs.instance_type }}
           INSTANCE_NAME: ${{ inputs.instance_name }}
           KEY_PAIR_NAME: ${{ inputs.key_pair_name }}
-          STORAGE_SIZE: ${{ inputs.storage_size }}
+          root_volume_size: ${{ inputs.root_volume_size }}
           IAM_PROFILE_NAME: ${{ inputs.iam_profile_name }}
           SECURITY_GROUP_IDS: ${{ inputs.security_group_ids }}
           BACKUP_CONFIG: ${{ inputs.ec2_backup_config }}
@@ -247,7 +247,7 @@ jobs:
           instance_type      = "$INSTANCE_TYPE"
           instance_name      = "$INSTANCE_NAME"
           key_pair_name      = "$KEY_PAIR_NAME$AWS_REGION"
-          storage_size       = "$STORAGE_SIZE"
+          root_volume_size       = "$root_volume_size"
           iam_profile_name   = "$IAM_PROFILE_NAME"
           security_group_ids = $SECURITY_GROUP_LIST
           backup_config      = "$BACKUP_CONFIG"

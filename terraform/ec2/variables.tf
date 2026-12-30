@@ -1,10 +1,10 @@
-variable "aws_account_id" {
-  type = string
-}
+# variable "aws_account_id" {
+#   type = string
+# }
 
-variable "aws_region" {
-  type = string
-}
+# variable "aws_region" {
+#   type = string
+# }
 
 variable "subnet_id" {
   type = string
@@ -53,14 +53,19 @@ variable "key_pair_name" {
   default = null
 }
 
-variable "storage_size" {
+variable "root_volume_size" {
   type = number
 }
 
-variable "iam_profile_name" {
+variable "root_volume_type" {
   type = string
-  default = null
+  default = "gp3"
 }
+
+# variable "iam_profile_name" {
+#   type = string
+#   default = null
+# }
 
 variable "security_group_ids" {
   type = list(string)
