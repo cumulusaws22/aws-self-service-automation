@@ -151,9 +151,12 @@ jobs:
       - name: Retrieve Original Terraform Variables
         env:
           STATE_BUCKET: company-terraform-state-${{ inputs.aws_account_id }}
-          STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.instance_name }}/${{ inputs.instance_name }}"
+          STATE_KEY: ${{ inputs.resource_selection == 'ec2' && format('{0}/{1}/{2}/{2}', inputs.environment, inputs.resource_selection, inputs.instance_name) || format('{0}/{1}/{2}/{2}', inputs.environment, inputs.resource_selection, inputs.s3_bucket_name) }}
+          # STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.instance_name }}/${{ inputs.instance_name }}"
           # STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.s3_bucket_name }}/${{ inputs.s3_bucket_name }}
         run: |
+          echo ${STATE_BUCKET}
+          echo ${STATE_KEY}
           aws s3 cp \
             "s3://${STATE_BUCKET}/${STATE_KEY}.tfvars" \
             terraform/${{ inputs.resource_selection }}/terraform.tfvars
