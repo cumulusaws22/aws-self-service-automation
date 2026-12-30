@@ -23,6 +23,7 @@ resource "aws_instance" "ec2" {
   tags = {
     Name        = var.instance_name
     Environment = var.environment
+    AccountID   = var.aws_account_id
     ManagedBy   = "GitHubActions"
     Backup      = var.backup_config
     Patching    = var.patching_config
