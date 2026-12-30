@@ -198,7 +198,7 @@ jobs:
           else
             echo "Bucket is not accessible. Proceeding to Terraform."
           fi
-          cat > terraform/s3-terraform.tfvars <<EOF
+          cat > terraform/s3/terraform.tfvars <<EOF
           aws_account_id     = "$AWS_ACCOUNT_ID"
           aws_region         = "$AWS_REGION"
           environment        = "$ENVIRONMENT"
