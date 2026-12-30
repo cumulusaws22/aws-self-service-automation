@@ -268,7 +268,7 @@ jobs:
         run: |
           cat > terraform/backend.hcl <<EOF
           bucket       = "${STATE_BUCKET}-${AWS_ACCOUNT_ID}"
-          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${INSTANCE_NAME}.tfstate"
+          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${INSTANCE_NAME}/${INSTANCE_NAME}.tfstate"
           region       = "${STATE_REGION}"
           encrypt      = true
           EOF
@@ -295,6 +295,17 @@ jobs:
         if: ${{ inputs.operation == 'apply' }}
         working-directory: terraform
         run: terraform apply -auto-approve tfplan
+  
+      - name: Save Terraform Variables for Future Destroy
+        env:
+          STATE_BUCKET: company-terraform-state-${{ inputs.aws_account_id }}
+          STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.instance_name }}/${{ inputs.instance_name }}"
+        run: |
+          aws s3 cp terraform/terraform.tfvars \
+            "s3://${STATE_BUCKET}/${STATE_KEY}.tfvars" \
+            --sse AES256
+
+          echo "Terraform variables saved for future destruction."
 
       - name: Deployment Summary
         if: always()
