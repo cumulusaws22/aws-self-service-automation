@@ -71,7 +71,7 @@ on:
         description: "Select - Key Pair Name"
         required: true
         type: string
-        default: "ec2-key-pair-us-east-1"
+        default: "ec2-key-pair-"
 
       root_volume_size:
         description: "Enter - Storage Size (GB)"
