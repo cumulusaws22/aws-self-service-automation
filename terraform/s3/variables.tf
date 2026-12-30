@@ -14,10 +14,6 @@ variable "resource_selection" {
   type = string
 }
 
-# variable "s3" {
-#   type = any
-# }
-
 variable "bucket_name" {
   description = "S3 bucket name"
   type        = string
@@ -41,9 +37,10 @@ variable "versioning" {
   type = string
 }
 
-# variable "encryption" {
-#   type = string
-# }
+variable "encryption" {
+  type = string
+  default = null
+}
 
 variable "block_public_access" {
   type = string

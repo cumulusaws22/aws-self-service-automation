@@ -18,16 +18,7 @@ resource "aws_s3_bucket_versioning" "versioning" {
   }
 }
 
-# Default S3 Encryption (SSE-S3)
-resource "aws_s3_bucket_server_side_encryption_configuration" "standard" {
-  bucket = aws_s3_bucket.standard_bucket.id
-
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
-}
+#   
 
 # Block Public Access
 resource "aws_s3_bucket_public_access_block" "standard" {
@@ -37,4 +28,25 @@ resource "aws_s3_bucket_public_access_block" "standard" {
   block_public_policy     = var.block_public_access
   ignore_public_acls      = var.block_public_access
   restrict_public_buckets = var.block_public_access
+}
+
+# Dynamic Encryption
+resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+
+  bucket = aws_s3_bucket.standard_bucket.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+
+      sse_algorithm = (
+        var.encryption != "" ? "aws:kms" : "AES256"
+      )
+
+      kms_master_key_id = (
+        var.encryption != "" ? var.encryption : null
+      )
+    }
+
+    bucket_key_enabled = var.encryption != "" ? true : null
+  }
 }

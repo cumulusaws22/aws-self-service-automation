@@ -52,17 +52,7 @@ on:
         default: "Disabled"
 
       encryption:
-        description: "Enable Encryption"
-        required: true
-        type: choice
-        options:
-          - SSE-S3
-          - SSE-KMS
-        default: "SSE-S3"
-
-      kms_key_arn:
-        description: "KMS Key ARN (Required if SSE-KMS is selected)"
-        # if: ${{ inputs.encryption == 'SSE-KMS' }}
+        description: "S3 Bucket Using KMS Encryption (kms key arn is required For KMS Encryption Otherwise Leave Empty)"
         required: false
         type: string
 
@@ -111,7 +101,6 @@ jobs:
           bucket_name: ${{ inputs.bucket_name }}
           versioning: ${{ inputs.versioning }}
           encryption: ${{ inputs.encryption }}
-          kms_key_arn: ${{ inputs.kms_key_arn }}
           block_public_access: ${{ inputs.block_public_access }}
         run: |
           # Validate JSON inputs
@@ -177,7 +166,6 @@ jobs:
           BUCKET_NAME: ${{ inputs.bucket_name }}
           VERSIONING: ${{ inputs.versioning }}
           ENCRYPTION: ${{ inputs.encryption }}
-          KMS_KEY_ARN: ${{ inputs.kms_key_arn }}
           BLOCK_PUBLIC_ACCESS: ${{ inputs.block_public_access }}
         run: |
           S3_BUCKET_NAME=$(echo "$BUCKET_NAME" | tr '[:upper:]' '[:lower:]')
@@ -207,7 +195,6 @@ jobs:
           bucket_name        = "$S3_BUCKET_NAME"
           versioning         = "$VERSIONING"
           encryption         = "$ENCRYPTION"
-          kms_key_arn        = "$KMS_KEY_ARN"
           block_public_access = "$BLOCK_PUBLIC_ACCESS"
           EOF
 

@@ -14,6 +14,7 @@ module "s3" {
   bucket_name         = var.bucket_name
   environment         = var.environment
   versioning          = var.versioning
+  encryption          = var.encryption
   block_public_access = var.block_public_access
 
 }
