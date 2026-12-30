@@ -46,9 +46,9 @@ on:
         required: true
         type: choice
         options:
-          - Enabled
-          - Disabled
-        default: "Disabled"
+          - enabled
+          - disabled
+        default: "disabled"
 
       encryption:
         description: "Enable Encryption"
