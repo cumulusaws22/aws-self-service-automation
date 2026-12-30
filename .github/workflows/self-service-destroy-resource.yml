@@ -181,3 +181,25 @@ jobs:
         if: ${{ inputs.operation == 'apply' }}
         working-directory: terraform/${{ inputs.resource_selection }}
         run: terraform apply -auto-approve destroy.tfplan
+
+      - name: Save Destroyed Terraform Resources for Future Reference
+        env:
+          STATE_BUCKET: company-terraform-state-${{ inputs.aws_account_id }}
+          STATE_KEY1: ${{ inputs.resource_selection == 'ec2' && format('{0}/{1}/{2}/{2}', inputs.environment, inputs.resource_selection, inputs.instance_name) || format('{0}/{1}/{2}/{2}', inputs.environment, inputs.resource_selection, inputs.s3_bucket_name) }}
+          STATE_KEY2: ${{ inputs.resource_selection == 'ec2' && format('{0}/{1}/{2}/{3}/{3}', inputs.confirmation, inputs.environment, inputs.resource_selection, inputs.instance_name) || format('{0}/{1}/{2}/{3}/{3}', inputs.confirmation, inputs.environment, inputs.resource_selection, inputs.s3_bucket_name) }}
+        run: |
+          aws s3 cp "s3://${STATE_BUCKET}/${STATE_KEY1}.tfvars" \
+            "s3://${STATE_BUCKET}/${STATE_KEY2}.tfvars" \
+            --sse AES256
+
+          echo "Terraform resources saved for future reference."
+
+      - name: Destruction Summary
+        if: always()
+        run: |
+          echo "## AWS Destruction Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Account: ${{ inputs.aws_account_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Region: ${{ inputs.aws_region }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Environment: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Resources: ${{ inputs.resource_selection }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Operation: ${{ inputs.operation }}" >> $GITHUB_STEP_SUMMARY

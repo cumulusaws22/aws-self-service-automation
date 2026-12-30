@@ -242,7 +242,7 @@ jobs:
           STATE_BUCKET: company-terraform-state-${{ inputs.aws_account_id }}
           STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.bucket_name }}/${{ inputs.bucket_name }}"
         run: |
-          aws s3 cp terraform/s3/terraform.tfvars \
+          aws s3 cp terraform/${{ inputs.resource_selection }}/terraform.tfvars \
             "s3://${STATE_BUCKET}/${STATE_KEY}.tfvars" \
             --sse AES256
 
