@@ -165,7 +165,6 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          # terraform_version: 1.9.8
           terraform_version: 1.17.3
 
       - name: Generate Terraform Configuration
@@ -220,9 +219,9 @@ jobs:
           RESOURCE_SELECTION: ${{ inputs.resource_selection }}
           BUCKET_NAME: ${{ inputs.bucket_name }}
         run: |
-          cat > terraform/backend.hcl <<EOF
+          cat > terraform/s3/backend.hcl <<EOF
           bucket       = "${STATE_BUCKET}-${AWS_ACCOUNT_ID}"
-          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${BUCKET_NAME}.tfstate"
+          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${BUCKET_NAME}/${BUCKET_NAME}.tfstate"
           region       = "${STATE_REGION}"
           encrypt      = true
           EOF
@@ -230,32 +229,43 @@ jobs:
           echo "Backend configuration created"
 
       - name: Terraform Init
-        working-directory: terraform
+        working-directory: terraform/s3
         run: |
           terraform init \
             -backend-config=backend.hcl \
             -reconfigure
 
       - name: Terraform Validate
-        working-directory: terraform
+        working-directory: terraform/s3
         run: terraform validate
 
       - name: Terraform Plan
         if: ${{ inputs.operation == 'plan' || inputs.operation == 'apply' }}
-        working-directory: terraform
-        run: terraform plan -var="aws_account_id=${{ inputs.aws_account_id }}" -var="aws_region=${{ inputs.aws_region }}" -var="environment=${{ inputs.environment }}" -var="resource_selection=${{ inputs.resource_selection }}" -var="bucket_name=${{ inputs.bucket_name }}" -var="versioning=${{ inputs.versioning }}" -var="block_public_access=${{ inputs.block_public_access }}" -v -out=tfplan
+        working-directory: terraform/s3
+        run: terraform plan -var-file=terraform.tfvars -out=tfplan
 
       - name: Terraform Apply
         if: ${{ inputs.operation == 'apply' }}
-        working-directory: terraform
+        working-directory: terraform/s3
         run: terraform apply -auto-approve tfplan
 
-    #   - name: Deployment Summary
-    #     if: always()
-    #     run: |
-    #       echo "## AWS Provisioning Summary" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Account: ${{ inputs.aws_account_id }}" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Region: ${{ inputs.aws_region }}" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Environment: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Resources: ${{ inputs.resource_selection }}" >> $GITHUB_STEP_SUMMARY
-    #       echo "- Operation: ${{ inputs.operation }}" >> $GITHUB_STEP_SUMMARY
+      - name: Save Terraform Variables for Future Destroy
+        env:
+          STATE_BUCKET: company-terraform-state-${{ inputs.aws_account_id }}
+          STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.bucket_name }}/${{ inputs.bucket_name }}"
+        run: |
+          aws s3 cp terraform/s3/terraform.tfvars \
+            "s3://${STATE_BUCKET}/${STATE_KEY}.tfvars" \
+            --sse AES256
+
+          echo "Terraform variables saved for future destruction."
+
+      - name: Deployment Summary
+        if: always()
+        run: |
+          echo "## AWS Provisioning Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Account: ${{ inputs.aws_account_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Region: ${{ inputs.aws_region }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Environment: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Resources: ${{ inputs.resource_selection }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Operation: ${{ inputs.operation }}" >> $GITHUB_STEP_SUMMARY
