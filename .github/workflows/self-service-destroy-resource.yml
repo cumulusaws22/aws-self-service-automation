@@ -126,7 +126,7 @@ jobs:
               ;;
           esac
 
-          cat > terraform/backend.hcl <<EOF
+          cat > terraform/$RESOURCE_SELECTION/backend.hcl <<EOF
           bucket       = "company-terraform-state-${AWS_ACCOUNT_ID}"
           key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${STATE_NAME}.tfstate"
           region       = "${AWS_REGION}"
@@ -140,20 +140,36 @@ jobs:
         working-directory: terraform
         run: terraform init -backend-config=backend.hcl -reconfigure
 
+      - name: Retrieve Original Terraform Variables
+        env:
+          STATE_BUCKET: company-terraform-state-${{ inputs.aws_account_id }}
+          STATE_KEY: "${{ inputs.environment }}/${{ inputs.resource_selection }}/${{ inputs.s3_bucket_name }}/${{ inputs.s3_bucket_name }}"
+        run: |
+          aws s3 cp \
+            "s3://${STATE_BUCKET}/${STATE_KEY}.tfvars" \
+            terraform/$RESOURCE_SELECTION/terraform.tfvars
+
+          if [ ! -s terraform/$RESOURCE_SELECTION/terraform.tfvars ]; then
+            echo "ERROR: Original Terraform variables are missing."
+            exit 1
+          fi
+
+          echo "Original Terraform variables retrieved."
+
       - name: Terraform Validate
         working-directory: terraform
         run: terraform validate
 
       - name: Terraform Destroy Plan
         working-directory: terraform
-        env:
-            TF_VAR_aws_account_id: ${{ inputs.aws_account_id }}
-            TF_VAR_aws_region: ${{ inputs.aws_region }}
-            TF_VAR_environment: ${{ inputs.environment }}
-            TF_VAR_resource_selection: ${{ inputs.resource_selection }}
-            TF_VAR_instance_name: ${{ inputs.instance_name }}
-            TF_VAR_s3_bucket_name: ${{ inputs.s3_bucket_name }}
-        run: terraform plan -destroy -input=false -out=destroy.tfplan
+        # env:
+        #     TF_VAR_aws_account_id: ${{ inputs.aws_account_id }}
+        #     TF_VAR_aws_region: ${{ inputs.aws_region }}
+        #     TF_VAR_environment: ${{ inputs.environment }}
+        #     TF_VAR_resource_selection: ${{ inputs.resource_selection }}
+        #     TF_VAR_instance_name: ${{ inputs.instance_name }}
+        #     TF_VAR_s3_bucket_name: ${{ inputs.s3_bucket_name }}
+        run: terraform plan -destroy -input=false -var-file=terraform.tfvars -out=destroy.tfplan
 
       - name: Terraform Destroy Apply
         working-directory: terraform
