@@ -37,11 +37,29 @@ variable "versioning" {
   type = string
 }
 
-variable "encryption" {
-  type = string
-  default = null
-}
+# variable "encryption" {
+#   type = string
+#   default = null
+# }
 
 variable "block_public_access" {
   type = string
+}
+
+variable "encryption" {
+  description = "KMS key ARN. Leave empty for SSE-S3 encryption."
+  type        = string
+  default     = ""
+
+  validation {
+    condition = (
+      var.encryption == "" ||
+      can(regex(
+        "^arn:[a-z0-9-]+:kms:[a-z0-9-]+:[0-9]{12}:key/[0-9a-fA-F-]+$",
+        var.encryption
+      ))
+    )
+
+    error_message = "Provide a valid KMS key ARN or leave the value empty."
+  }
 }
