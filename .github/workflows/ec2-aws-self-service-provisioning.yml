@@ -266,7 +266,7 @@ jobs:
           RESOURCE_SELECTION: ${{ inputs.resource_selection }}
           INSTANCE_NAME: ${{ inputs.instance_name }}
         run: |
-          cat > terraform/backend.hcl <<EOF
+          cat > terraform/ec2/backend.hcl <<EOF
           bucket       = "${STATE_BUCKET}-${AWS_ACCOUNT_ID}"
           key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${INSTANCE_NAME}/${INSTANCE_NAME}.tfstate"
           region       = "${STATE_REGION}"
