@@ -126,9 +126,9 @@ jobs:
               ;;
           esac
 
-          cat > terraform/$RESOURCE_SELECTION/backend.hcl <<EOF
+          cat > terraform/${RESOURCE_SELECTION}/backend.hcl <<EOF
           bucket       = "company-terraform-state-${AWS_ACCOUNT_ID}"
-          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${STATE_NAME}.tfstate"
+          key          = "${ENVIRONMENT}/${RESOURCE_SELECTION}/${STATE_NAME}/${STATE_NAME}.tfstate"
           region       = "${AWS_REGION}"
           encrypt      = true
           use_lockfile = false
