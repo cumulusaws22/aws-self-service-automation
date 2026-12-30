@@ -2,9 +2,9 @@
 #   type = string
 # }
 
-# variable "aws_region" {
-#   type = string
-# }
+variable "aws_region" {
+  type = string
+}
 
 variable "subnet_id" {
   type = string
