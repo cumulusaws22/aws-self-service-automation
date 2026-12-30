@@ -238,7 +238,7 @@ jobs:
         run: |
           SECURITY_GROUP_LIST=$(echo "$SECURITY_GROUP_IDS" | jq -Rc '
           split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))')
-          cat > terraform/terraform.tfvars <<EOF
+          cat > terraform/ec2/terraform.tfvars <<EOF
           aws_account_id     = "$AWS_ACCOUNT_ID"
           aws_region         = "$AWS_REGION"
           subnet_id          = "$SUBNET_ID"
@@ -289,7 +289,7 @@ jobs:
       - name: Terraform Plan
         if: ${{ inputs.operation == 'plan' || inputs.operation == 'apply' }}
         working-directory: terraform/ec2
-        run: terraform plan -out=tfplan
+        run: terraform plan -var-file=terraform.tfvars -out=tfplan
 
       - name: Terraform Apply
         if: ${{ inputs.operation == 'apply' }}
