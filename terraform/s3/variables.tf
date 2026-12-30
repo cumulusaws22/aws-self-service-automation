@@ -18,7 +18,7 @@ variable "resource_selection" {
 #   type = any
 # }
 
-variable "s3_bucket_name" {
+variable "bucket_name" {
   description = "S3 bucket name"
   type        = string
 

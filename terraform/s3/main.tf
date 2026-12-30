@@ -11,9 +11,9 @@ module "s3" {
 
   count = local.create_s3 ? 1 : 0
 
-  s3_bucket_name = var.s3_bucket_name
-  environment    = var.environment
-#   encryption     = var.s3.encryption
+  bucket_name         = var.bucket_name
+  environment         = var.environment
   versioning          = var.versioning
   block_public_access = var.block_public_access
+
 }
