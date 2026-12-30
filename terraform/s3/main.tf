@@ -7,7 +7,7 @@ locals {
 }
 
 module "s3" {
-  source = "./modules/s3"
+  source = "../modules/s3"
 
   count = local.create_s3 ? 1 : 0
 
