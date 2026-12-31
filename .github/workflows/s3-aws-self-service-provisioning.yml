@@ -33,7 +33,7 @@ on:
         type: choice
         options:
           - dev
-          - qa
+          - uat
           - prod
 
       bucket_name:
@@ -119,7 +119,7 @@ jobs:
           exit 1
 
   deploy:
-    name: AWS Infrastructure Deployment
+    name: S3 Bucket Provisioning - Self-Service
     needs: validate
     runs-on: ubuntu-latest
 
